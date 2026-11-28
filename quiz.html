@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple self-checking practice test on short story terms.">
+  <title>Short Story Terms - Practice Test</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #23456b;
+      --ink: #20252b;
+      --muted: #526579;
+      --line: #d5dee8;
+      --paper: #ffffff;
+      --wash: #f2f5f8;
+      --good: #1d6e44;
+      --good-bg: #edf8f1;
+      --bad: #a63333;
+      --bad-bg: #fff0f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fa; color: var(--ink); font: 16px/1.5 Arial, sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 28px 18px 52px; }
+    header { padding: 22px 24px; margin-bottom: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    h1 { margin: 0; color: var(--navy); font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.2; }
+    .arabic { direction: rtl; text-align: right; color: var(--muted); }
+    header .arabic { margin-top: 5px; font-size: 1.1rem; }
+    .byline { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+    .instructions { margin: 0 0 14px; padding: 14px 16px; background: #eaf0f6; border-left: 4px solid #89a2bd; border-radius: 7px; }
+    .instructions .arabic { margin-top: 4px; }
+    .status { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 0 0 14px; padding: 10px 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--navy); font-weight: 700; }
+    .status .arabic { font-size: .95rem; }
+    .question { margin: 0 0 14px; padding: 17px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; transition: border-color .15s, background .15s; }
+    .question legend { width: 100%; padding: 0; font-weight: 700; }
+    .number { color: var(--navy); margin-right: 5px; }
+    .options { display: grid; gap: 7px; margin-top: 11px; }
+    .option { display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; border: 1px solid #e0e6ed; border-radius: 7px; cursor: pointer; }
+    .option:hover { background: #f8fafc; }
+    .option input { margin-top: 4px; accent-color: var(--navy); }
+    .question.correct { border-color: #8ac49f; background: var(--good-bg); }
+    .question.incorrect { border-color: #e2a0a0; background: var(--bad-bg); }
+    .feedback { margin: 9px 0 0; font-weight: 700; }
+    .correct .feedback { color: var(--good); }
+    .incorrect .feedback { color: var(--bad); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    button { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: #e6ebf1; color: var(--navy); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #e1a93b; outline-offset: 2px; }
+    #results { display: none; margin: 18px 0; padding: 18px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; }
+    #results h2 { margin: 0 0 5px; color: var(--navy); }
+    #score { font-size: 1.25rem; font-weight: 700; }
+    #score-ar { margin-top: 4px; }
+    footer { padding: 18px 0 0; color: var(--muted); text-align: center; font-size: .85rem; }
+    @media (max-width: 560px) {
+      main { padding: 14px 10px 34px; }
+      header { padding: 18px; }
+      .question { padding: 14px; }
+      .status { align-items: flex-start; flex-direction: column; gap: 3px; }
+      button { width: 100%; }
+    }
+    @media print {
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .status, .controls { display: none !important; }
+      .question { break-inside: avoid; }
+      .option { padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Short Story Terms - Practice Test</h1>
+      <div class="arabic" lang="ar">اختبار تصحيح ذاتي في مصطلحات القصة القصيرة</div>
+      <p class="byline">20 questions · Copyright © Muhammad Ali</p>
+    </header>
+
+    <div class="instructions">
+      Choose one answer for each question, then select <b>Check answers</b> to see your score and corrections.
+      <div class="arabic" lang="ar">اختر إجابة واحدة لكل سؤال، ثم اضغط «صحح الإجابات» لمعرفة درجتك والتصحيح.</div>
+    </div>
+
+    <div class="status" aria-live="polite">
+      <span id="progress">Answered: 0 / 20</span>
+      <span id="progress-ar" class="arabic" lang="ar">تمت الإجابة: ٠ / ٢٠</span>
+    </div>
+
+    <form id="quiz" novalidate></form>
+
+    <section id="results" aria-live="polite" aria-atomic="true">
+      <h2>Your result</h2>
+      <div id="score"></div>
+      <div id="score-ar" class="arabic" lang="ar"></div>
+      <p id="unanswered"></p>
+    </section>
+
+    <div class="controls">
+      <button id="check" type="button">Check answers <span lang="ar">| صحح الإجابات</span></button>
+      <button id="reset" class="secondary" type="button" hidden>Try again <span lang="ar">| حاول مرة أخرى</span></button>
+    </div>
+    <footer>Copyright © Muhammad Ali</footer>
+  </main>
+
+  <script>
+    const questions = [{prompt:'Which description best fits a short story?',options:['A brief fictional narrative focused on a small number of characters', 'A factual account covering many unrelated events', 'A play written only for the stage', 'A long poem without a plot'],answer:'A'},
+{prompt:'A story is set at dawn in a village during winter. Which detail is physical setting?',options:["The characters' fear", 'Dawn, the village, and winter', 'The lesson about courage', "The narrator's attitude"],answer:'B'},
+{prompt:'The author does not name the season but describes snow and heavy coats. What is the reader doing?',options:['Identifying the climax', 'Inferring setting from clues', 'Finding the resolution', 'Identifying the point of view'],answer:'B'},
+{prompt:'A quiet, empty house makes a scene feel lonely. Which part of setting is emphasized?',options:['Physical setting', 'Emotional setting', 'Plot resolution', 'Character appearance'],answer:'B'},
+{prompt:'Which set contains the three core elements named in the lecture?',options:['Setting, characterization, and plot', 'Theme, suspense, and irony', 'Conflict, flashback, and dialogue', 'Beginning, climax, and ending'],answer:'A'},
+{prompt:"A narrator describes a character's appearance and private thoughts. These are examples of:",options:['Ways to reveal characterization', 'Types of physical setting', 'Stages of resolution', 'Kinds of irony'],answer:'A'},
+{prompt:"The narrator tells us what a character's classmates say about her. Which characterization clue is used?",options:['Her physical appearance', 'Her own thoughts', 'What other characters say', 'The season'],answer:'C'},
+{prompt:'A character must choose between confessing the truth and protecting himself. What conflict is central?',options:['Man vs. nature', 'Man vs. self', 'Man vs. society', 'Man vs. man'],answer:'B'},
+{prompt:'Two neighbors argue over a boundary wall. This is mainly:',options:['Man vs. man', 'Man vs. nature', 'Man vs. self', 'Man vs. society'],answer:'A'},
+{prompt:'Students challenge a rule imposed by the whole school system. Which external conflict fits best?',options:['Man vs. self', 'Man vs. society', 'Man vs. nature', 'Man vs. man only'],answer:'B'},
+{prompt:'Which sequence gives the usual order of plot stages?',options:['Climax, introduction, resolution, rising action, falling action', 'Introduction, rising action, climax, falling action, resolution', 'Setting, theme, conflict, flashback, irony', 'Introduction, climax, rising action, resolution, falling action'],answer:'B'},
+{prompt:'What does the initiating incident do in the introduction?',options:['It reveals the conflict and starts the rising action', 'It provides the final information', "It gives the story's message", 'It describes only the season'],answer:'A'},
+{prompt:'Which statement about rising action is correct?',options:['It is usually the longest part and builds toward the climax', 'It always comes after the resolution', 'It contains only the final information', 'It is another name for setting'],answer:'A'},
+{prompt:'After the climax, events briefly begin to wrap up. Which stage is this?',options:['Introduction', 'Rising action', 'Falling action', 'Initiating incident'],answer:'C'},
+{prompt:'Which statement about a conclusion or resolution matches the lecture?',options:['It gives final information, but may not resolve everything', 'It is always the longest plot stage', 'It must appear before the climax', 'It introduces every character'],answer:'A'},
+{prompt:"A story says, 'I opened the door and stepped into the dark.' Which point of view is signaled?",options:['First person', 'Second person', 'Third person', 'Flashback'],answer:'A'},
+{prompt:"A narrator repeatedly addresses the reader as 'you.' This is:",options:['First person', 'Second person', 'Third person', 'Internal conflict'],answer:'B'},
+{prompt:"A narrator refers to the central character as 'he' or 'she.' Which point of view is used?",options:['First person', 'Second person', 'Third person', 'Flashback'],answer:'C'},
+{prompt:'The story pauses so a character can remember an event from years earlier. This is a:',options:['Climax', 'Theme', 'Flashback', 'Physical setting'],answer:'C'},
+{prompt:'A fire station burns down on the day it holds a fire-safety celebration. Which idea best explains the contrast?',options:['Irony', 'Rising action', 'Second-person point of view', 'Emotional setting'],answer:'A'}];
+    const letters = ['A', 'B', 'C', 'D'];
+    const form = document.getElementById('quiz');
+    const progress = document.getElementById('progress');
+    const progressAr = document.getElementById('progress-ar');
+    const resultBox = document.getElementById('results');
+    const checkButton = document.getElementById('check');
+    const resetButton = document.getElementById('reset');
+
+    function renderQuestions() {
+      form.innerHTML = questions.map((question, index) => `
+        <fieldset class="question" id="question-${index}">
+          <legend><span class="number">${index + 1}.</span>${escapeHtml(question.prompt)}</legend>
+          <div class="options">
+            ${question.options.map((option, optionIndex) => `
+              <label class="option" for="q${index}-${letters[optionIndex]}">
+                <input id="q${index}-${letters[optionIndex]}" type="radio" name="q${index}" value="${letters[optionIndex]}">
+                <span><b>${letters[optionIndex]}.</b> ${escapeHtml(option)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+      `).join('');
+      form.addEventListener('change', updateProgress);
+      updateProgress();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[character]));
+    }
+
+    function updateProgress() {
+      const answered = questions.reduce((count, _, index) => count + (form.querySelector(`input[name="q${index}"]:checked`) ? 1 : 0), 0);
+      progress.textContent = `Answered: ${answered} / ${questions.length}`;
+      const arabicDigits = String(answered).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+      progressAr.textContent = `تمت الإجابة على ${arabicDigits} من ٢٠`;
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      let answered = 0;
+      questions.forEach((question, index) => {
+        const card = document.getElementById(`question-${index}`);
+        const selected = form.querySelector(`input[name="q${index}"]:checked`);
+        const feedback = card.querySelector('.feedback');
+        const correctIndex = letters.indexOf(question.answer);
+        const correctText = `${question.answer}. ${question.options[correctIndex]}`;
+        card.classList.remove('correct', 'incorrect');
+        feedback.hidden = false;
+        if (selected) answered += 1;
+        if (selected && selected.value === question.answer) {
+          score += 1;
+          card.classList.add('correct');
+          feedback.textContent = 'Correct';
+        } else {
+          card.classList.add('incorrect');
+          feedback.textContent = `Incorrect. Correct answer: ${correctText}`;
+        }
+      });
+      document.querySelectorAll('#quiz input').forEach(input => input.disabled = true);
+      const percent = Math.round(score / questions.length * 100);
+      document.getElementById('score').textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      const scoreArabicDigits = String(score).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+      const percentArabicDigits = String(percent).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+      document.getElementById('score-ar').textContent = `النتيجة: ${scoreArabicDigits} من ٢٠ (${percentArabicDigits}٪)`;
+      const missing = questions.length - answered;
+      document.getElementById('unanswered').textContent = missing ? `Unanswered questions count as incorrect: ${missing}.` : 'You answered every question.';
+      resultBox.style.display = 'block';
+      checkButton.hidden = true;
+      resetButton.hidden = false;
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetQuiz() {
+      resultBox.style.display = 'none';
+      document.querySelectorAll('#quiz input').forEach(input => { input.checked = false; input.disabled = false; });
+      document.querySelectorAll('.question').forEach(card => {
+        card.classList.remove('correct', 'incorrect');
+        const feedback = card.querySelector('.feedback');
+        feedback.hidden = true;
+        feedback.textContent = '';
+      });
+      checkButton.hidden = false;
+      resetButton.hidden = true;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    checkButton.addEventListener('click', checkAnswers);
+    resetButton.addEventListener('click', resetQuiz);
+    renderQuestions();
+  </script>
+</body>
+</html>
